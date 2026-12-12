@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminProjectController;
+use App\Http\Controllers\api\UserController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
@@ -29,4 +30,6 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/projects/pdf', [AdminProjectController::class, 'cetak_pdf'])->name('projects.pdf');
 
     Route::resource('projects', AdminProjectController::class);
+
+    Route::get('/users', [UserController::class, 'index'])->name('admin.users');
 });

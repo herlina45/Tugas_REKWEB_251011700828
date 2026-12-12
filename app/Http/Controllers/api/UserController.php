@@ -13,6 +13,13 @@ class UserController extends Controller
      */
     public function index()
     {
+
+        return view('admin.users');
+        // return view('admin.user.index');
+    }
+
+    public function getData()
+    {
         $users = User::all();
         return response()->json(
             [
@@ -87,13 +94,15 @@ class UserController extends Controller
             $validate = $request->validate([
                 'name' => 'sometimes|required|string|max:255',
                 'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $user->id,
-                'password' => 'sometimes|required|string|min:8',
+                'password' => 'nullable|string|min:8',
                 'phone' => 'nullable|string',
                 'address' => 'nullable|string',
                 'role' => 'nullable|string',
             ]);
 
-            if (isset($validate['password'])) {
+            if (empty($validate['password'])) {
+                unset($validate['password']);
+            } else {
                 $validate['password'] = bcrypt($validate['password']);
             }
 
@@ -108,14 +117,12 @@ class UserController extends Controller
                 200
             );
         } catch (\Exception $e) {
-            return response()->json(
-                [
-                    'success' => false,
-                    'message' => 'User tidak ditemukan',
-                    'data' => null
-                ],
-                404
-            );
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine()
+            ], 500);
         }
     }
 
